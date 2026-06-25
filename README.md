@@ -2,6 +2,8 @@
 
 > 智能 Commit & PR 描述生成器 — 读取暂存 diff，调用 LLM，一键生成符合 Conventional Commits 规范的提交消息与完整 PR 描述。
 
+[English](./README.en.md) | [OpenAI Codex OSS Application Notes](./OPENAI_CODEX_OSS_APPLICATION.md)
+
 ![Python](https://img.shields.io/badge/python-3.9+-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Version](https://img.shields.io/badge/version-0.1.0-orange)
@@ -207,6 +209,8 @@ commit-scribe/
 ├── pyproject.toml
 ├── requirements.txt
 ├── .env.example
+├── README.en.md
+├── OPENAI_CODEX_OSS_APPLICATION.md
 ├── LICENSE
 └── README.md
 ```
