@@ -5,7 +5,7 @@
 ![Python](https://img.shields.io/badge/python-3.9+-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Version](https://img.shields.io/badge/version-0.1.0-orange)
-<!-- TODO: 将上面的占位徽章替换为真实的 CI / PyPI / Coverage 徽章 -->
+![CI](https://github.com/dcz6360/commit-scribe/actions/workflows/ci.yml/badge.svg)
 
 `commit-scribe` 是一个轻量级 Git 辅助命令行工具。它会读取当前仓库已暂存（staged）的 diff，发送给 OpenAI 兼容的大语言模型，自动生成：
 
@@ -34,7 +34,7 @@
 ### 从源码安装（推荐开发使用）
 
 ```bash
-git clone https://github.com/your-org/commit-scribe.git
+git clone https://github.com/dcz6360/commit-scribe.git
 cd commit-scribe
 pip install -e .
 ```
@@ -42,7 +42,7 @@ pip install -e .
 ### 使用 pipx 隔离安装
 
 ```bash
-pipx install git+https://github.com/your-org/commit-scribe.git
+pipx install git+https://github.com/dcz6360/commit-scribe.git
 ```
 
 ### 仅安装运行依赖
@@ -94,6 +94,29 @@ $env:COMMIT_SCRIBE_MODEL='gpt-4o-mini'
 ---
 
 ## 用法
+
+### 快速体验（无需 API Key）
+
+```bash
+commit-scribe --demo
+```
+
+使用内置示例 diff，立即展示工具生成的 commit 消息和 PR 描述，无需任何配置：
+
+```
+候选 Commit 消息
+  1. fix(auth): replace plaintext password comparison with bcrypt verification
+  2. feat(auth): add login event logging with IP address tracking
+  3. refactor(auth): extract verify_password helper for password validation
+
+PR 描述
+  ## 摘要
+  本次变更修复了认证模块的安全漏洞...
+  ## 改动内容
+  - src/auth/login.py：将明文密码比较替换为 bcrypt 验证...
+  ## 测试要点
+  - 验证使用正确密码可成功登录...
+```
 
 ### 生成 commit 消息与 PR 描述
 

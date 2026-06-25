@@ -13,6 +13,10 @@ from .prompts import SYSTEM_PROMPT, USER_PROMPT_TEMPLATE
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
 DEFAULT_MODEL = "gpt-4o-mini"
 
+# Maximum diff size (in characters) sent to the LLM to avoid exceeding
+# context windows. Larger diffs are truncated with a trailing note.
+MAX_DIFF_CHARS = 8000
+
 # Delimiters used to split the model output into sections.
 _COMMIT_MARKER = "===COMMIT_MESSAGES==="
 _PR_MARKER = "===PR_DESCRIPTION==="
@@ -43,6 +47,19 @@ def get_base_url() -> str:
 def get_default_model() -> str:
     """Return the configured default model."""
     return os.environ.get("COMMIT_SCRIBE_MODEL") or DEFAULT_MODEL
+
+
+def _truncate_diff(diff: str) -> str:
+    """Truncate a diff to MAX_DIFF_CHARS, appending a note when cut."""
+    if len(diff) <= MAX_DIFF_CHARS:
+        return diff
+    half = MAX_DIFF_CHARS // 2
+    return (
+        diff[:half]
+        + "\n\n... [diff truncated: "
+        f"{len(diff) - MAX_DIFF_CHARS} chars omitted] ...\n\n"
+        + diff[-half:]
+    )
 
 
 def _build_messages(diff: str) -> List[Dict[str, str]]:
@@ -114,5 +131,5 @@ def generate_commit_messages(
     Returns ``(messages, pr_description)``. Raises :class:`LLMError` on failure.
     """
     model = model or get_default_model()
-    raw = _call_llm(diff, model)
+    raw = _call_llm(_truncate_diff(diff), model)
     return _parse_response(raw)

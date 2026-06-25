@@ -45,9 +45,9 @@ dev = ["pytest>=7.0"]
 commit-scribe = "commit_scribe.cli:main"
 
 [project.urls]
-"Homepage" = "https://github.com/your-org/commit-scribe"
-"Repository" = "https://github.com/your-org/commit-scribe"
-"Issues" = "https://github.com/your-org/commit-scribe/issues"
+"Homepage" = "https://github.com/dcz6360/commit-scribe"
+"Repository" = "https://github.com/dcz6360/commit-scribe"
+"Issues" = "https://github.com/dcz6360/commit-scribe/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

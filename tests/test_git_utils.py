@@ -9,7 +9,8 @@ from __future__ import annotations
 from unittest import mock
 
 from commit_scribe.git_utils import build_hook_script, get_staged_diff
-from commit_scribe.llm import _parse_response
+from commit_scribe.llm import _parse_response, _truncate_diff, MAX_DIFF_CHARS
+from commit_scribe.demo import DEMO_MESSAGES, DEMO_PR_DESCRIPTION
 
 
 def test_get_staged_diff_returns_none_outside_git_repo(tmp_path):
@@ -73,3 +74,52 @@ def test_parse_response_extracts_messages_and_pr():
     assert "## 摘要" in pr
     assert "## 改动内容" in pr
     assert "## 测试要点" in pr
+
+
+# --- Tests for diff truncation ---
+
+def test_truncate_diff_keeps_short_diffs_unchanged():
+    """Diffs under MAX_DIFF_CHARS must be returned as-is."""
+    short = "a" * 100
+    assert _truncate_diff(short) == short
+
+
+def test_truncate_diff_cuts_long_diffs_with_note():
+    """Diffs over MAX_DIFF_CHARS must be truncated and include a note."""
+    long_diff = "x" * (MAX_DIFF_CHARS + 500)
+    result = _truncate_diff(long_diff)
+    assert len(result) < len(long_diff)
+    assert "truncated" in result
+    # Must still start and end with original content.
+    assert result.startswith("x")
+    assert result.endswith("x")
+
+
+# --- Tests for demo mode data ---
+
+def test_demo_messages_are_valid_conventional_commits():
+    """Each demo message must match the Conventional Commits pattern."""
+    import re
+    pattern = re.compile(
+        r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)"
+        r"(?:\([^)]+\))?!?:\s+.+$"
+    )
+    for msg in DEMO_MESSAGES:
+        assert pattern.match(msg), f"Invalid commit message: {msg}"
+
+
+def test_demo_pr_description_has_all_sections():
+    """The demo PR description must contain all three required sections."""
+    assert "## 摘要" in DEMO_PR_DESCRIPTION
+    assert "## 改动内容" in DEMO_PR_DESCRIPTION
+    assert "## 测试要点" in DEMO_PR_DESCRIPTION
+
+
+# --- Tests for parser edge cases ---
+
+def test_parse_response_handles_missing_markers():
+    """When markers are absent, parser must still return something sane."""
+    raw = "feat(x): did something\nrandom text"
+    messages, pr = _parse_response(raw)
+    assert isinstance(messages, list)
+    assert isinstance(pr, str)

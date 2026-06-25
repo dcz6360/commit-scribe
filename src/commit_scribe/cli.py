@@ -11,6 +11,7 @@ from rich.markdown import Markdown
 from rich.panel import Panel
 
 from . import __version__
+from .demo import DEMO_MESSAGES, DEMO_PR_DESCRIPTION
 from .git_utils import get_staged_diff, install_hook, uninstall_hook
 from .llm import LLMError, generate_commit_messages, get_api_key
 
@@ -31,6 +32,7 @@ def _build_parser() -> argparse.ArgumentParser:
         epilog=(
             "示例:\n"
             "  commit-scribe                 生成 3 条 commit 消息 + PR 描述\n"
+            "  commit-scribe --demo          演示模式（无需 API Key）\n"
             "  commit-scribe --pr            仅输出 PR 描述 (Markdown)\n"
             "  commit-scribe --install-hook  安装 prepare-commit-msg 钩子\n"
             "  commit-scribe --model gpt-4o   指定模型\n"
@@ -55,6 +57,10 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--quiet", action="store_true",
         help="安静模式：仅向 stdout 输出首选 commit 消息 (供钩子使用)",
+    )
+    parser.add_argument(
+        "--demo", action="store_true",
+        help="演示模式：使用内置示例 diff 生成输出，无需 API Key",
     )
     copy = parser.add_mutually_exclusive_group()
     copy.add_argument(
@@ -118,6 +124,24 @@ def _handle_llm_error(exc: LLMError) -> int:
     return 1
 
 
+def run_demo(args: argparse.Namespace) -> int:
+    """Show pre-generated output from a sample diff (no API key needed)."""
+    console.print("[dim]演示模式：使用内置示例 diff，无需 API Key[/dim]\n")
+    messages = DEMO_MESSAGES
+    pr_description = DEMO_PR_DESCRIPTION
+    if args.quiet:
+        sys.stdout.write(messages[0] + "\n")
+        sys.stdout.flush()
+        return 0
+    if args.pr:
+        sys.stdout.write(pr_description + "\n")
+        sys.stdout.flush()
+        return 0
+    _render_results(messages, pr_description, args.copy)
+    console.print("\n[dim]以上为预生成的演示输出。配置 API Key 后可对真实 diff 生成消息。[/dim]")
+    return 0
+
+
 def run_suggest(args: argparse.Namespace) -> int:
     """Generate commit messages / PR description from the staged diff."""
     if not get_api_key():
@@ -174,6 +198,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             console.print("[yellow]未找到已安装的钩子[/yellow]")
         return 0
+    if args.demo:
+        return run_demo(args)
     return run_suggest(args)
 
 
